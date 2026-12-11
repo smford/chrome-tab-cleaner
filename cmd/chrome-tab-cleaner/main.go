@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -20,12 +21,33 @@ var (
 
 func main() {
 	showVer := flag.Bool("version", false, "Show version information")
+	cdpSnapshot := flag.Bool("cdp-snapshot", false, "Read a one-shot CDP page metrics snapshot as JSON (CHROME_TAB_CDP_URL)")
 	serveHealthz := flag.String("serve-healthz", "", "Run lightweight HTTP healthcheck daemon on given address (e.g. :8080) for container DAST / health checking")
 	flag.Parse()
 
 	if *showVer {
 		fmt.Printf("chrome-tab-cleaner version %s (commit: %s, built: %s)\n", version, commit, date)
 		os.Exit(0)
+	}
+
+	if *cdpSnapshot {
+		if *serveHealthz != "" {
+			fmt.Fprintln(os.Stderr, "Select either --cdp-snapshot or --serve-healthz")
+			os.Exit(1)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		report, err := chrome.CaptureCDPSnapshot(ctx, os.Getenv("CHROME_TAB_CDP_URL"))
+		cancel()
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		encoder := json.NewEncoder(os.Stdout)
+		encoder.SetIndent("", "  ")
+		if err := encoder.Encode(report); err != nil || !report.Complete {
+			os.Exit(1)
+		}
+		return
 	}
 
 	if *serveHealthz != "" {

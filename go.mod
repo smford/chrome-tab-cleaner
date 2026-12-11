@@ -3,6 +3,7 @@ module github.com/smford/chrome-tab-cleaner
 go 1.24.3
 
 require (
+	github.com/coder/websocket v1.8.15
 	github.com/gdamore/tcell/v2 v2.13.10
 	github.com/rivo/tview v0.42.0
 )

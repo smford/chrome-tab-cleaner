@@ -617,7 +617,7 @@ sudo mv chrome-tab-cleaner /usr/local/bin/</code></pre>
       <div class="grid-3">
         <div class="card">
           <h3 style="margin-bottom:0.75rem;">🍏 macOS / OS X Only</h3>
-          <p style="color:var(--text-muted); font-size:0.95rem;">Engineered exclusively for macOS (macOS 12 Monterey through 15 Sequoia+ on Apple Silicon M1-M4 and Intel). <strong>Linux and Windows are not supported</strong> due to dependency on macOS Apple Events.</p>
+          <p style="color:var(--text-muted); font-size:0.95rem;">The interactive TUI is engineered for macOS (macOS 12 Monterey through 15 Sequoia+ on Apple Silicon M1-M4 and Intel). <strong>The regular interface does not support Linux or Windows</strong> due to macOS Apple Events. The experimental CDP snapshot below does not invoke those APIs.</p>
         </div>
         <div class="card">
           <h3 style="margin-bottom:0.75rem;">🌐 Google Chrome</h3>
@@ -627,6 +627,29 @@ sudo mv chrome-tab-cleaner /usr/local/bin/</code></pre>
           <h3 style="margin-bottom:0.75rem;">🔐 Accessibility Permissions</h3>
           <p style="color:var(--text-muted); font-size:0.95rem;">Your terminal emulator requires permission under <code>System Settings &gt; Privacy &amp; Security &gt; Accessibility</code> to read Chrome's Task Manager and raise windows.</p>
         </div>
+      </div>
+    </section>
+
+    <!-- Read-only CDP snapshot -->
+    <section id="cdp-snapshot">
+      <div class="section-header">
+        <h2 class="section-title">Read-only CDP snapshot</h2>
+        <p class="section-subtitle">An experimental JSON report for a browser that you own or administer.</p>
+      </div>
+      <div class="card">
+        <p>For a running Chromium browser, set the private environment variable <code>CHROME_TAB_CDP_URL</code>
+          to its complete browser-level WebSocket endpoint. Local loopback <code>ws://</code> and authenticated
+          remote <code>wss://</code> connections are supported with normal TLS validation. An example of an
+          externally managed Chrome desktop is a <a href="https://cloudbrowser.tv/browser-in-browser" style="color:var(--accent);">Cloudbrowser browser in browser</a>
+          session with an authorized CDP connection. Keep its endpoint out of source, command-line arguments and shared logs.</p>
+        <pre><code>chrome-tab-cleaner --cdp-snapshot</code></pre>
+        <p>The report contains page titles and URLs without user information, query strings or fragments, plus
+          JS heap used (bytes), node count, layout count and task duration (seconds). These are CDP metrics, not
+          Task Manager RAM, CPU percentage, energy impact or PID mapping. Shared renderer activity can affect the values.
+          Unavailable measurements are null; <code>complete: false</code> and exit status 1 indicate a partial snapshot.
+          Treat the report as private browser data.</p>
+        <p>The command attaches temporary inspector sessions only to collect metrics, then detaches and disconnects.
+          It never focuses, closes or creates tabs or shuts down the browser. The ordinary macOS interface is unchanged.</p>
       </div>
     </section>
 

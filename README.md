@@ -10,7 +10,7 @@
 > **Tame Chrome Tab Sprawl:** A high-performance terminal user interface (TUI) for macOS to quickly inspect all open Google Chrome tabs across windows and profiles, spot tabs consuming excessive Memory or CPU, live-search and filter, and instantly bring tabs to the front or close them.
 
 > [!IMPORTANT]
-> **macOS Only:** `chrome-tab-cleaner` relies on native macOS Apple Events (AppleScript) and Accessibility APIs (`AXRaise`, System Events) to enumerate tabs, read Chrome's Task Manager, raise windows, and close tabs without requiring external browser extensions. It is not compatible with Linux or Windows.
+> **Interactive TUI: macOS Only.** The regular interface relies on native macOS Apple Events (AppleScript) and Accessibility APIs (`AXRaise`, System Events) to enumerate tabs, read Chrome's Task Manager, raise windows, and close tabs without requiring external browser extensions. The interactive interface is not compatible with Linux or Windows. The experimental [read-only CDP snapshot](#read-only-cdp-snapshot-experimental) does not use these APIs.
 
 Visit the [GitHub Pages Site](https://smford.github.io/chrome-tab-cleaner/) for live interactive documentation and installation guides.
 
@@ -99,6 +99,35 @@ go install github.com/smford/chrome-tab-cleaner/cmd/chrome-tab-cleaner@latest
 | `x` | **Close Tab** | Terminate the highlighted tab directly and reclaim memory |
 | `r` | **Refresh** | Re-scan Chrome windows and pull fresh Task Manager metrics |
 | `q` | **Quit** | Exit `chrome-tab-cleaner` |
+
+---
+
+## Read-only CDP snapshot (experimental)
+
+When you own or administer a running Chrome browser, you can collect page-level CDP
+metrics without opening the native Task Manager. Supply its **browser-level** WebSocket
+endpoint in the private environment variable `CHROME_TAB_CDP_URL`; the value is not
+accepted as a positional argument. Local `ws://` loopback endpoints and remote
+authenticated `wss://` endpoints are supported; certificate verification is unchanged.
+
+```bash
+chrome-tab-cleaner --cdp-snapshot
+```
+
+This mode returns JSON with page titles and redacted URLs, used JS heap bytes, DOM
+node counts, layout counts and task duration in seconds. It temporarily attaches
+to each page to read those metrics and then detaches and closes its own connection.
+It does not navigate, focus or close tabs, create pages, or terminate Chrome.
+These CDP metrics are not OS-level memory, CPU percentages, energy scores or
+exact renderer PIDs; values may reflect shared renderer activity. Missing metrics
+are null, and an incomplete snapshot sets `complete: false` with exit status 1.
+The snapshot is bounded to 30 seconds.
+
+Keep the endpoint private, and treat the report as private browsing data
+even though URL user information, queries and fragments are omitted. This mode
+does not invoke AppleScript; the regular interactive TUI still has the macOS requirements below.
+See the [CDP snapshot guide](https://smford.github.io/chrome-tab-cleaner/#cdp-snapshot)
+for a separate-browser example.
 
 ---
 
